@@ -123,3 +123,30 @@ func (m *Hellodagger) BuildEnv(
 		WithWorkdir("/src").
 		WithExec([]string{"npm", "install"})
 }
+
+
+// starts a k3s server and deploys a helm chart
+func (m *Hellodagger) Ktest (ctx context.Context) (string, error) {
+	k3s := dag.K3S("test")
+	kServer := k3s.Server()
+
+	kServer, err := kServer.Start(ctx)
+	if err != nil {
+		return "", err
+	}
+
+	// ep, err := kServer.Endpoint(ctx, dagger.ServiceEndpointOpts{Port: 80, Scheme: "http"})
+	// if err != nil {
+	// 	return "", err
+	// }
+
+	return k3s.Kns().Stdout(ctx)
+	
+	// return dag.Container().From("alpine/helm").
+	// 	WithExec([]string{"apk", "add", "kubectl"}).
+	// 	WithEnvVariable("KUBECONFIG", "/.kube/config").
+	// 	WithFile("/.kube/config", k3s.Config()).
+		// WithExec([]string{"helm", "upgrade", "--install", "--force", "--wait", "--debug", "nginx", "oci://registry-1.docker.io/bitnamicharts/nginx"}).
+		// WithExec([]string{"sh", "-c", "while true; do curl -sS " + ep + " && exit 0 || sleep 1; done"}).Stdout(ctx)
+
+}
