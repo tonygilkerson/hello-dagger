@@ -1,4 +1,4 @@
-module dagger/hello-dagger
+module dagger/hellodagger
 
 go 1.25.5
 

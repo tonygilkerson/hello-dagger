@@ -1,8 +1,15 @@
 {
-  "name": "hello-dagger",
+  "name": "hellodagger",
   "engineVersion": "v0.19.8",
   "sdk": {
     "source": "go"
   },
+  "dependencies": [
+    {
+      "name": "k3s",
+      "source": "github.com/marcosnils/daggerverse/k3s@k3s/v0.1.10",
+      "pin": "28eea1fcf3b6ecb38a628186107760acd717442f"
+    }
+  ],
   "source": ".dagger"
 }

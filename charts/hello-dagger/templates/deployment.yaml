@@ -1,0 +1,26 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  labels:
+    app: hello-dagger
+  name: hello-dagger
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: hello-dagger
+  strategy: {}
+  template:
+    metadata:
+      labels:
+        app: hello-dagger
+    spec:
+      containers:
+      - image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+        imagePullPolicy: Always
+        name: hello-dagger
+        resources: {}
+        ports:
+        - containerPort: 80
+
+

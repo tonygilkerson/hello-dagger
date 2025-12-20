@@ -2,17 +2,77 @@ package main
 
 import (
 	"context"
+	"dagger/hellodagger/internal/dagger"
 	"fmt"
 	"math"
-	"math/rand"
-
-	"dagger/hello-dagger/internal/dagger"
+	"math/rand/v2"
 )
 
-type HelloDagger struct{}
+type Hellodagger struct {
+	// +private
+	Src *dagger.Directory
+
+	// +private
+	Kubeconfig *dagger.Secret
+}
+
+func New(
+	// +ignore=["site",".venv",".temp"]
+	// +defaultPath="."
+	src *dagger.Directory,
+
+	kubeconfig *dagger.Secret,
+
+) *Hellodagger {
+	return &Hellodagger{
+		Src: src,
+		Kubeconfig: kubeconfig,
+	}
+}
+
+
+// // starts a k3s server and stuff
+// func (m *Hellodagger) GetNodes(ctx context.Context) (string, error) {
+// 	k3s := dag.K3S("test")
+// 	kServer := k3s.Server()
+
+// 	kServer, err := kServer.Start(ctx)
+// 	if err != nil {
+// 		return "", err
+// 	}
+
+// 	// ep, err := kServer.Endpoint(ctx, dagger.ServiceEndpointOpts{Port: 80, Scheme: "http"})
+// 	// if err != nil {
+// 	// 	return "", err
+// 	// }
+
+// 	return dag.Container().From("alpine/helm").
+// 		WithExec([]string{"apk", "add", "kubectl"}).
+// 		WithEnvVariable("KUBECONFIG", "/.kube/config").
+// 		WithFile("/.kube/config", k3s.Config()).
+// 		// WithExec([]string{"helm", "upgrade", "--install", "--force", "--wait", "--debug", "nginx", "oci://registry-1.docker.io/bitnamicharts/nginx"}).
+// 		// WithExec([]string{"sh", "-c", "while true; do curl -sS " + ep + " && exit 0 || sleep 1; done"}).Stdout(ctx)
+// 		WithExec([]string{"sh", "-c", "kubectl get nodes"}).
+// 		Stdout(ctx)
+
+// }
+
+// starts a k3s server and stuff
+func (m *Hellodagger) GetNodes (ctx context.Context) (string, error)  {
+
+	kubeConfig, _:= m.Kubeconfig.Plaintext(ctx)
+
+	return dag.Container().From("alpine/helm").
+		WithExec([]string{"apk", "add", "kubectl"}).
+		WithEnvVariable("KUBECONFIG", "/.kube/config").
+		WithNewFile("/.kube/config", kubeConfig).
+		WithExec([]string{"sh", "-c", "kubectl get nodes"}).
+		Stdout(ctx)
+
+}
 
 // Publish the application container after building and testing it on-the-fly
-func (m *HelloDagger) Publish(
+func (m *Hellodagger) Publish(
 	ctx context.Context,
 	// +defaultPath="/"
 	source *dagger.Directory,
@@ -25,8 +85,9 @@ func (m *HelloDagger) Publish(
 		Publish(ctx, fmt.Sprintf("ttl.sh/hello-dagger-%.0f", math.Floor(rand.Float64()*10000000))) //#nosec
 }
 
+
 // Build the application container
-func (m *HelloDagger) Build(
+func (m *Hellodagger) Build(
 	// +defaultPath="/"
 	source *dagger.Directory,
 ) *dagger.Container {
@@ -39,7 +100,7 @@ func (m *HelloDagger) Build(
 }
 
 // Return the result of running unit tests
-func (m *HelloDagger) Test(
+func (m *Hellodagger) Test(
 	ctx context.Context,
 	// +defaultPath="/"
 	source *dagger.Directory,
@@ -50,7 +111,7 @@ func (m *HelloDagger) Test(
 }
 
 // Build a ready-to-use development environment
-func (m *HelloDagger) BuildEnv(
+func (m *Hellodagger) BuildEnv(
 	// +defaultPath="/"
 	source *dagger.Directory,
 ) *dagger.Container {

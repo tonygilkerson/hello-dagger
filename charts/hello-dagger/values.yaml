@@ -1,0 +1,8 @@
+
+# This sets the container image more information can be found here: https://kubernetes.io/docs/concepts/containers/images/
+image:
+  repository: reg.tonygilkerson.us/hello-dagger
+  pullPolicy: IfNotPresent
+  tag: latest
+
+domain: tonygilkerson.us
