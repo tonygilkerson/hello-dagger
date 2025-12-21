@@ -128,6 +128,7 @@ func (m *Hellodagger) BuildEnv(
 // starts a k3s server and deploys a helm chart
 func (m *Hellodagger) Ktest (ctx context.Context) (string, error) {
 	k3s := dag.K3S("test")
+	
 	// kServer := k3s.Server()
 
 	// kServer, err := kServer.Start(ctx)
@@ -142,13 +143,15 @@ func (m *Hellodagger) Ktest (ctx context.Context) (string, error) {
 
 	// return k3s.Kns().Stdout(ctx)
 	
-	kubeconf := k3s.Config()
+	// kubeconf := k3s.Config()
 
-	return dag.Container().From("alpine/helm").
-		WithExec([]string{"apk", "add", "kubectl"}).
-		WithEnvVariable("KUBECONFIG", "/.kube/config").
-		WithFile("/.kube/config", kubeconf).
-		// WithExec([]string{"helm", "upgrade", "--install", "--force", "--wait", "--debug", "nginx", "oci://registry-1.docker.io/bitnamicharts/nginx"}).
-		WithExec([]string{"sh", "-c", "kubectl get nodes"}).Stdout(ctx)
+	// return dag.Container().From("alpine/helm").
+	// 	WithExec([]string{"apk", "add", "kubectl"}).
+	// 	WithEnvVariable("KUBECONFIG", "/.kube/config").
+	// 	WithFile("/.kube/config", kubeconf).
+	// 	// WithExec([]string{"helm", "upgrade", "--install", "--force", "--wait", "--debug", "nginx", "oci://registry-1.docker.io/bitnamicharts/nginx"}).
+	// 	WithExec([]string{"sh", "-c", "kubectl get nodes"}).Stdout(ctx)
+
+	return k3s.Kubectl("get nodes").Stdout(ctx)
 
 }
