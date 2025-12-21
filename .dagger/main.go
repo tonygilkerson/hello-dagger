@@ -128,12 +128,12 @@ func (m *Hellodagger) BuildEnv(
 // starts a k3s server and deploys a helm chart
 func (m *Hellodagger) Ktest (ctx context.Context) (string, error) {
 	k3s := dag.K3S("test")
-	kServer := k3s.Server()
+	// kServer := k3s.Server()
 
-	kServer, err := kServer.Start(ctx)
-	if err != nil {
-		return "", err
-	}
+	// kServer, err := kServer.Start(ctx)
+	// if err != nil {
+	// 	return "", err
+	// }
 
 	// ep, err := kServer.Endpoint(ctx, dagger.ServiceEndpointOpts{Port: 80, Scheme: "http"})
 	// if err != nil {
