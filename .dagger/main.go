@@ -142,10 +142,12 @@ func (m *Hellodagger) Ktest (ctx context.Context) (string, error) {
 
 	// return k3s.Kns().Stdout(ctx)
 	
+	kubeconf := k3s.Config()
+
 	return dag.Container().From("alpine/helm").
 		WithExec([]string{"apk", "add", "kubectl"}).
-		WithEnvVariable("KUBECONFIG", "/.kube/config").
-		WithFile("/.kube/config", k3s.Config()).
+		WithEnvVariable("KUBECONFIG", ).
+		WithFile("/.kube/config", kubeconf).
 		// WithExec([]string{"helm", "upgrade", "--install", "--force", "--wait", "--debug", "nginx", "oci://registry-1.docker.io/bitnamicharts/nginx"}).
 		WithExec([]string{"sh", "-c", "kubectl get nodes"}).Stdout(ctx)
 
